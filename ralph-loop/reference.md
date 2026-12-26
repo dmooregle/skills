@@ -4,9 +4,9 @@ The scripts in `scripts/` enforce this contract.
 
 ## Layout
 
-- Skill: `~/.agents/skills/ralph-loop/`
-- Persona definitions: `~/.agents/skills/ralph-loop/agents/`
-- Entrypoints: `ralph`, `ralph-checkpoint`, `ralph-memory`, `ralph-commit`, `ralph-strategy`
+- Skill: this skill directory (the directory that contains `SKILL.md`). After `npx skills add`, that is the installed skill directory.
+- Persona definitions: `agents/` in this skill directory
+- Entrypoints: `scripts/ralph`, `scripts/ralph-checkpoint`, `scripts/ralph-memory`, `scripts/ralph-commit`, `scripts/ralph-strategy`
 - Bundle: `<workspace>/.agents/ralph/`
 - One active bundle. A `done` bundle is moved to `.agents/ralph-previous/<timestamp>` on the next `--gen-prompt`.
 - `--gen-prompt` refuses while the bundle is `draft`, `running`, `paused`, or `blocked`.
@@ -35,7 +35,7 @@ The scripts in `scripts/` enforce this contract.
 
 `--run` on a draft accepts it. Each persona is a fresh `agent -p --agent <definition> --prompt-file --tools <persona tools> --always-approve --no-subagents` process. The definition path is `.agents/ralph/agents/ralph-<persona>.md` when that file exists, otherwise the skill default. A missing definition stops the spawn. The prompt file carries mode, task context, and script paths. Architect, Reviewer, and Security get read and shell tools. Coder and Tester also get edit tools. A model from `limits.json` `models.<persona>` wins, then a `model:` line in the definition, otherwise the session inherits the default model. The chat is discarded. Order for a task: Architect, then the roster. Default roster: Coder, Tester, Reviewer. Security is added only when the task text touches authentication, authorization, sessions, user input, uploads, payments, or outbound requests, and it runs after the Tester. `--gen-prompt` also starts the Architect definition, in draft mode.
 
-`ralph --publish-agents` copies the skill persona definitions to `~/.grok/agents/` and `~/.cursor/agents/` for chat use. The loop still starts personas by explicit definition path.
+`scripts/ralph --publish-agents` copies the skill persona definitions to `~/.grok/agents/` and `~/.cursor/agents/` for chat use. The loop still starts personas by explicit definition path.
 
 On macOS the supervisor wraps itself with `caffeinate -ims -w <pid>`.
 
