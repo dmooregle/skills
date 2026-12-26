@@ -18,13 +18,22 @@ Script directory: this skill's `scripts/` folder.
 
 | Moment | Command |
 | --- | --- |
-| Before the grill | `ralph-design-facts` |
+| When the design starts | `ralph-design-budget start` |
+| Optional run limit | `ralph-design-budget start --run-limit <percent>` |
+| Before the grill | `ralph-design-budget check --moment grill` then `ralph-design-facts` |
+| Before each specialist run | `ralph-design-budget check --moment specialist` |
+| Before writing the spec | `ralph-design-budget check --moment write` |
+| After explicit spend approval | `ralph-design-budget approve --confirmed` |
 | After the user confirms | `ralph-design-write --confirmed --from <draft.md>` |
 | After the write | `ralph-design-check <spec.md>` |
 | After the write | `ralph-design-security <spec.md>` |
 
+Plan usage comes from `agent usage --json` `usedPercent`. Default stop is 90%. At or above 90%, refuse to continue until the user explicitly approves more spend. Tool approval is not budget approval. If usage cannot be read, say so and stop. Do not guess a monthly token quota. A step already running can finish past the line.
+
 The grill, the questions, the recommended answers, and the architecture and security choices stay in the conversation. The scripts do not decide those.
 
-If the design needs a UI, start a separate designer persona run from [agents/designer.md](agents/designer.md). If it needs security, start a separate security architect run from [agents/security-architect.md](agents/security-architect.md). Each specialist returns a structured report to the architect. The architect asks the user. A specialist does not write the spec or interview the user.
+If the design needs a UI, start a separate designer persona run from [agents/designer.md](agents/designer.md). If it needs security, start a separate security architect run from [agents/security-architect.md](agents/security-architect.md). Give each specialist only that persona file, the facts JSON, and the current design context. Do not give them this reference. Each specialist returns a structured report to the architect. The architect asks the user. A specialist does not write the spec or interview the user.
 
-Do not write the spec until the user confirms shared understanding. After the write and both checks pass, tell the user the spec path so they can pass it to ralph-loop. Stop there.
+After `ralph-design-facts`, do not re-derive language, test command, UI presence, auth libraries, or e2e harness.
+
+Do not write the spec until the user confirms shared understanding. Write the spec draft to a file. Do not also paste the full spec into the conversation. After the write and both checks pass, tell the user the spec path so they can pass it to ralph-loop. Stop there.
