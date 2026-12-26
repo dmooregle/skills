@@ -4,12 +4,12 @@ The architect owns this process. Designer and security architect are separate pe
 
 ## Layout
 
-- Skill: `ralph-design/`
+- Skill: this skill directory (the directory that contains `SKILL.md`). After `npx skills add`, that is the installed skill directory.
 - Lead: `agents/architect.md`
 - UI specialist: `agents/designer.md`
 - Security specialist: `agents/security-architect.md`
 - Spec template: `spec-template.md`
-- Scripts: `scripts/ralph-design-facts`, `scripts/ralph-design-write`, `scripts/ralph-design-check`, `scripts/ralph-design-security`, `scripts/ralph-design-budget`
+- Scripts: `scripts/ralph-design-facts`, `scripts/ralph-design-write`, `scripts/ralph-design-check`, `scripts/ralph-design-security`, `scripts/ralph-design-budget` in this skill directory
 - Budget state: `<workspace>/.agents/ralph-design/budget.json`
 - Default spec: `<workspace>/specs/<slug>.md`
 - Optional supporting docs: `<workspace>/specs/<slug>/`
@@ -18,7 +18,7 @@ This skill does not write `.agents/ralph/`. It does not call `ralph`. If this fi
 
 ## Scripts
 
-Run these from the workspace root. Pass `--project` when the workspace is not the current directory.
+Run these from the workspace root, using the scripts in this skill directory. Pass `--project` when the workspace is not the current directory.
 
 `ralph-design-budget start` reads plan usage and records `usedPercent` when the design starts. `--run-limit <percent>` sets an optional per-execution cap. The cap is off unless the user sets it.
 
