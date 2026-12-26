@@ -111,10 +111,12 @@ class ControlTest(unittest.TestCase):
         self.assertEqual(next_step(item, self.limits).reason, "invocation-cap")
 
     def test_user_limits_override_defaults(self):
-        limits = merge_limits({"plan_stop_percent": 50, "turns": {"coder": 5}})
+        limits = merge_limits({"plan_stop_percent": 50, "turns": {"coder": 5}, "models": {"coder": "default"}})
         self.assertEqual(limits["plan_stop_percent"], 50)
         self.assertEqual(limits["turns"]["coder"], 5)
         self.assertEqual(limits["turns"]["tester"], 15)
+        self.assertEqual(limits["models"]["coder"], "default")
+        self.assertEqual(limits["models"]["tester"], "")
 
 
 if __name__ == "__main__":

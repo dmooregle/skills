@@ -17,6 +17,13 @@ DEFAULT_LIMITS = {
         "reviewer": 12,
         "security": 12,
     },
+    "models": {
+        "architect": "",
+        "coder": "",
+        "tester": "",
+        "reviewer": "",
+        "security": "",
+    },
 }
 
 ATTEMPT_PERSONAS = ("architect", "coder", "tester", "reviewer", "security")
@@ -50,10 +57,13 @@ def merge_limits(data: dict | None) -> dict:
     merged = dict(DEFAULT_LIMITS)
     turns = dict(DEFAULT_LIMITS["turns"])
     turns.update(raw.get("turns") or {})
+    models = dict(DEFAULT_LIMITS["models"])
+    models.update(raw.get("models") or {})
     for key, value in raw.items():
-        if key != "turns":
+        if key not in {"turns", "models"}:
             merged[key] = value
     merged["turns"] = turns
+    merged["models"] = models
     return merged
 
 

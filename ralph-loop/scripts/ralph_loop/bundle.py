@@ -163,6 +163,7 @@ class Bundle:
             self.root / "tasks",
             self.root / "prompts",
             self.root / "logs",
+            self.root / "agents",
         ):
             path.mkdir(parents=True, exist_ok=True)
 

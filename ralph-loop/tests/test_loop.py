@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from ralph_loop.agent import AgentOutput
+from ralph_loop.agents import tools_for
 from ralph_loop.bundle import UNSET_MARKER
 from ralph_loop.errors import RalphError
 from ralph_loop.gitwork import commit_task
@@ -22,9 +23,11 @@ class ScriptedAgent:
     def __init__(self, results):
         self.results = list(results)
         self.calls = 0
+        self.kwargs = []
 
     def run(self, **kwargs):
         self.calls += 1
+        self.kwargs.append(kwargs)
         result = self.results.pop(0)
         return AgentOutput(result=result, returncode=0, session_id=f"sess-{self.calls}", stdout="{}", stderr="")
 
@@ -98,8 +101,12 @@ class LoopTest(unittest.TestCase):
             root = Path(raw)
             spec = root / "SPEC.md"
             spec.write_text("# Checkout cart\n\nUsers can check out a cart.\n")
-            state = generate_bundle(root, spec, ScriptedAgent([DRAFT]))
+            agent = ScriptedAgent([DRAFT])
+            state = generate_bundle(root, spec, agent)
             bundle = root / ".agents" / "ralph"
+            self.assertEqual(Path(agent.kwargs[0]["agent"]).name, "ralph-architect.md")
+            self.assertEqual(agent.kwargs[0]["tools"], tools_for("architect"))
+            self.assertFalse(agent.kwargs[0].get("model"))
             self.assertEqual(state["status"], "draft")
             self.assertTrue((bundle / "PROMPT.md").is_file())
             self.assertIn("Ship checkout", (bundle / "PROMPT.md").read_text())
@@ -109,6 +116,8 @@ class LoopTest(unittest.TestCase):
             self.assertNotIn("security", tasks[0]["roster"])
             self.assertIn("Keep the public cart API", (bundle / "memory.jsonl").read_text())
             self.assertIn(UNSET_MARKER, (bundle / "validate").read_text())
+            self.assertTrue((bundle / "agents" / "ralph-architect.md").is_file())
+            self.assertTrue((bundle / "agents" / "ralph-coder.md").is_file())
             with self.assertRaises(RalphError):
                 generate_bundle(root, spec, ScriptedAgent([DRAFT]))
 
@@ -122,6 +131,15 @@ class LoopTest(unittest.TestCase):
             code = execute_run(root, agent=agent, usage=ScriptedUsage())
             self.assertEqual(code, 0)
             self.assertEqual(agent.calls, 4)
+            self.assertEqual(
+                [Path(call["agent"]).name for call in agent.kwargs],
+                ["ralph-architect.md", "ralph-coder.md", "ralph-tester.md", "ralph-reviewer.md"],
+            )
+            self.assertEqual(agent.kwargs[1]["tools"], tools_for("coder"))
+            self.assertNotIn("write", agent.kwargs[0]["tools"])
+            prompt = (root / ".agents" / "ralph" / "prompts" / "t01-coder.md").read_text()
+            self.assertIn("Mode: work", prompt)
+            self.assertNotIn("Implement the task in module code and tests.", prompt)
             branch = subprocess.run(
                 ["git", "branch", "--show-current"], cwd=root, text=True, capture_output=True, check=True
             ).stdout.strip()
@@ -227,6 +245,7 @@ class LoopTest(unittest.TestCase):
             )
             code = execute_resume(root, agent=agent, usage=ScriptedUsage())
             self.assertEqual(code, 0)
+            self.assertEqual(Path(agent.kwargs[0]["agent"]).name, "ralph-architect.md")
             self.assertFalse((bundle / "problem.json").exists())
             message = subprocess.run(
                 ["git", "log", "-1", "--format=%s"], cwd=root, text=True, capture_output=True, check=True

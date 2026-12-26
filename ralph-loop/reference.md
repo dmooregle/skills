@@ -5,6 +5,7 @@ The scripts in `scripts/` enforce this contract.
 ## Layout
 
 - Skill: `~/.agents/skills/ralph-loop/`
+- Persona definitions: `~/.agents/skills/ralph-loop/agents/`
 - Entrypoints: `ralph`, `ralph-checkpoint`, `ralph-memory`, `ralph-commit`, `ralph-strategy`
 - Bundle: `<workspace>/.agents/ralph/`
 - One active bundle. A `done` bundle is moved to `.agents/ralph-previous/<timestamp>` on the next `--gen-prompt`.
@@ -18,20 +19,23 @@ The scripts in `scripts/` enforce this contract.
 | `spec.md` | gen-prompt | Copy of the spec |
 | `tasks.json` | supervisor | Queue. The supervisor does not parse `PROMPT.md` for the next task |
 | `tasks/<id>/<persona>.md` | supervisor, from Architect output | Guidance |
-| `prompts/<id>-<persona>.md` | supervisor | One-shot prompt |
+| `agents/ralph-<persona>.md` | gen-prompt, then you | Custom agent definition for that persona |
+| `prompts/<id>-<persona>.md` | supervisor | One-shot task prompt. Role rules live in the agent definition |
 | `test-strategy.json` | gen-prompt, `ralph-strategy` | Levels and project kind |
 | `validate` | gen-prompt, `ralph-strategy` | Shell test runner |
 | `memory.jsonl` | `ralph-memory` and the supervisor | Checkpoint log |
 | `MEMORY.md` | supervisor | Rendered view |
 | `state.json` | supervisor | Cursor: status, pid, branch, task, persona |
 | `budget.json` | supervisor | Plan percent, run tokens, task progress |
-| `limits.json` | gen-prompt, then you | Attempt caps, turn caps, `plan_stop_percent` |
+| `limits.json` | gen-prompt, then you | Attempt caps, turn caps, per-persona models, `plan_stop_percent` |
 | `problem.json` | supervisor | Input for the next recovery |
 | `PAUSE` | `--pause` | Checked before each persona |
 
 ## Run shape
 
-`--run` on a draft accepts it. Each persona is a fresh `agent -p --prompt-file --always-approve --no-subagents` process. The chat is discarded. Order for a task: Architect, then the roster. Default roster: Coder, Tester, Reviewer. Security is added only when the task text touches authentication, authorization, sessions, user input, uploads, payments, or outbound requests, and it runs after the Tester.
+`--run` on a draft accepts it. Each persona is a fresh `agent -p --agent <definition> --prompt-file --tools <persona tools> --always-approve --no-subagents` process. The definition path is `.agents/ralph/agents/ralph-<persona>.md` when that file exists, otherwise the skill default. A missing definition stops the spawn. The prompt file carries mode, task context, and script paths. Architect, Reviewer, and Security get read and shell tools. Coder and Tester also get edit tools. A model from `limits.json` `models.<persona>` wins, then a `model:` line in the definition, otherwise the session inherits the default model. The chat is discarded. Order for a task: Architect, then the roster. Default roster: Coder, Tester, Reviewer. Security is added only when the task text touches authentication, authorization, sessions, user input, uploads, payments, or outbound requests, and it runs after the Tester. `--gen-prompt` also starts the Architect definition, in draft mode.
+
+`ralph --publish-agents` copies the skill persona definitions to `~/.grok/agents/` and `~/.cursor/agents/` for chat use. The loop still starts personas by explicit definition path.
 
 On macOS the supervisor wraps itself with `caffeinate -ims -w <pid>`.
 
@@ -62,7 +66,7 @@ A task may start the Coder 3 times, the Tester 2 times, and the Reviewer 2 times
 
 `--resume` sends `problem.json` to the Architect. A pass with a resolution retries the blocked persona once, then deletes the problem file. A pause you asked for does not spend an attempt.
 
-Turn caps: Architect 12, Coder 25, Tester 15, Reviewer 12, Security 12. Edit them in `limits.json` before `--run`.
+Turn caps: Architect 12, Coder 25, Tester 15, Reviewer 12, Security 12. Edit them in `limits.json` before `--run`. Per-persona models live in `limits.json` `models`. An empty value inherits the default model.
 
 ## One supervisor
 

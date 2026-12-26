@@ -23,22 +23,23 @@ class AgentClient:
     def __init__(self, binary: str | None = None):
         self.binary = binary or os.environ.get("RALPH_AGENT", "agent")
 
-    def run(
+    def build_command(
         self,
         *,
         prompt: Path,
         schema: dict,
         max_turns: int,
         project: Path,
-        session_id: str | None = None,
-    ) -> AgentOutput:
-        session = session_id or str(uuid.uuid4())
-        env = os.environ.copy()
-        env["RALPH_PROJECT"] = str(project)
-        env["RALPH_BUNDLE"] = str(project / ".agents" / "ralph")
+        session_id: str,
+        agent: Path,
+        tools: list[str] | None = None,
+        model: str | None = None,
+    ) -> list[str]:
         command = [
             self.binary,
             "-p",
+            "--agent",
+            str(agent),
             "--prompt-file",
             str(prompt),
             "--always-approve",
@@ -53,8 +54,40 @@ class AgentClient:
             "--cwd",
             str(project),
             "--session-id",
-            session,
+            session_id,
         ]
+        if tools:
+            command.extend(["--tools", ",".join(tools)])
+        if model:
+            command.extend(["--model", model])
+        return command
+
+    def run(
+        self,
+        *,
+        prompt: Path,
+        schema: dict,
+        max_turns: int,
+        project: Path,
+        agent: Path,
+        tools: list[str] | None = None,
+        model: str | None = None,
+        session_id: str | None = None,
+    ) -> AgentOutput:
+        session = session_id or str(uuid.uuid4())
+        env = os.environ.copy()
+        env["RALPH_PROJECT"] = str(project)
+        env["RALPH_BUNDLE"] = str(project / ".agents" / "ralph")
+        command = self.build_command(
+            prompt=prompt,
+            schema=schema,
+            max_turns=max_turns,
+            project=project,
+            session_id=session,
+            agent=agent,
+            tools=tools,
+            model=model,
+        )
         completed = subprocess.run(
             command,
             cwd=project,

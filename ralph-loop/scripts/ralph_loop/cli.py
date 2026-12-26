@@ -11,6 +11,7 @@ from ralph_loop.bundle import Bundle, find_project, utc_now
 from ralph_loop.discover import command_present
 from ralph_loop.errors import RalphError
 from ralph_loop.gitwork import commit_task
+from ralph_loop.agents import publish_chat_agents
 from ralph_loop.loop import (
     execute_resume,
     execute_run,
@@ -48,6 +49,7 @@ def ralph(argv: list[str]) -> int:
     parser.add_argument("--resume", action="store_true", help="Continue a paused or blocked bundle")
     parser.add_argument("--status", action="store_true", help="Print bundle status as JSON")
     parser.add_argument("--purge", action="store_true", help="Delete .agents/ralph for this workspace")
+    parser.add_argument("--publish-agents", action="store_true", help="Copy Ralph persona agents into ~/.grok/agents and ~/.cursor/agents")
     parsed = parser.parse_args(argv)
     chosen = [
         name
@@ -58,11 +60,12 @@ def ralph(argv: list[str]) -> int:
             ("resume", parsed.resume),
             ("status", parsed.status),
             ("purge", parsed.purge),
+            ("publish-agents", parsed.publish_agents),
         )
         if value not in (None, False)
     ]
     if len(chosen) != 1:
-        parser.error("choose one of --gen-prompt, --run, --pause, --resume, --status, --purge")
+        parser.error("choose one of --gen-prompt, --run, --pause, --resume, --status, --purge, --publish-agents")
     project = find_project()
     if parsed.gen_prompt is not None:
         generate_bundle(project, Path(parsed.gen_prompt))
@@ -79,6 +82,10 @@ def ralph(argv: list[str]) -> int:
         return execute_resume(project)
     if parsed.status:
         print(json.dumps(status_report(project), indent=2))
+        return 0
+    if parsed.publish_agents:
+        written = publish_chat_agents()
+        print(f"published {len(written)} agent files")
         return 0
     purge_bundle(project)
     print("purged .agents/ralph")

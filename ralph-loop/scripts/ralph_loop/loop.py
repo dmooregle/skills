@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from ralph_loop.agent import AgentClient, AgentOutput
+from ralph_loop.agents import install_definitions, resolve_definition, resolve_model, tools_for
 from ralph_loop.bundle import Bundle, fresh_budget, fresh_task, utc_now
 from ralph_loop.control import DEFAULT_LIMITS, apply_result, next_step, normalize_roster
 from ralph_loop.discover import discover, render_validate
@@ -45,11 +46,15 @@ def generate_bundle(project: Path, spec_path: Path, agent: AgentClient | None = 
         )
     )
     try:
+        definition = resolve_definition(project, "architect")
         output = client.run(
             prompt=prompt_file,
             schema=DRAFT_SCHEMA,
             max_turns=DEFAULT_LIMITS["turns"]["architect"],
             project=project,
+            agent=definition,
+            tools=tools_for("architect"),
+            model=resolve_model(DEFAULT_LIMITS, "architect", definition),
         )
     finally:
         if prompt_file.exists():
@@ -64,6 +69,7 @@ def generate_bundle(project: Path, spec_path: Path, agent: AgentClient | None = 
             task["levels"] = [level for level in task.get("levels") or [] if level != "e2e"]
         normalize_roster(task)
     bundle.ensure_dirs()
+    install_definitions(bundle.root)
     (bundle.root / "spec.md").write_text(spec)
     (bundle.root / "PROMPT.md").write_text(result["prompt_markdown"].strip() + "\n")
     validate = render_validate(found)
@@ -313,11 +319,15 @@ def _spawn(bundle, state, agent, usage, task, step, limits) -> None:
         )
     )
     turns = int(limits["turns"].get(step.persona, 12))
+    definition = resolve_definition(bundle.project, step.persona)
     output = agent.run(
         prompt=prompt_path,
         schema=PERSONA_SCHEMA,
         max_turns=turns,
         project=bundle.project,
+        agent=definition,
+        tools=tools_for(step.persona),
+        model=resolve_model(limits, step.persona, definition),
     )
     log = bundle.root / "logs" / f"{output.session_id}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
