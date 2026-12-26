@@ -1,6 +1,6 @@
 # Ralph design contract
 
-The architect owns this process. Designer and security architect report to the architect.
+The architect owns this process. Designer and security architect are separate persona runs that report to the architect.
 
 ## Layout
 
@@ -9,33 +9,49 @@ The architect owns this process. Designer and security architect report to the a
 - UI specialist: `agents/designer.md`
 - Security specialist: `agents/security-architect.md`
 - Spec template: `spec-template.md`
+- Scripts: `scripts/ralph-design-facts`, `scripts/ralph-design-write`, `scripts/ralph-design-check`, `scripts/ralph-design-security`
 - Default spec: `<workspace>/specs/<slug>.md`
 - Optional supporting docs: `<workspace>/specs/<slug>/`
 
-Use a path the user named when they named one. Otherwise write `specs/<slug>.md`. The slug is the `#` title, lowercased, non-alphanumerics turned into hyphens, forty characters at most.
+This skill does not write `.agents/ralph/`. It does not call `ralph`. If this file and the scripts disagree, the scripts win for mechanical checks. The scripts do not decide the design.
 
-This skill does not write `.agents/ralph/`. It does not call `ralph`.
+## Scripts
+
+Run these from the workspace root. Pass `--project` when the workspace is not the current directory.
+
+`ralph-design-facts` prints JSON: `test_command`, `language`, `ui_exists`, `auth_libraries`, `e2e_harness`. Run it before the grill. Do not ask the user for a fact this script can find.
+
+`ralph-design-write --confirmed --from <draft.md>` writes the draft unchanged. Without `--confirmed` it refuses. With no `--path`, it slugs the `#` title the same way ralph-loop does: lowercase, non-alphanumerics to hyphens, 40 characters max, and writes `specs/<slug>.md`. With `--path`, it writes that path. The script does not invent the design.
+
+`ralph-design-check <spec.md>` fails unless the first line is a single `#` title, the template headings are present, `User-visible flow` is `yes` or `no`, and each implementation slice has observable behavior, seams, and strategy `tdd` or `test-after`.
+
+`ralph-design-security <spec.md>` fails a security slice whose title, seams, or observable behavior contain none of: authentication, authorization, session, user input, upload, payment, outbound, login, password, csrf, xss, credential. It flags a security phrase the loop does not match.
 
 ## Grill
 
 Do not write the spec during the grill. Do not act on the design until the user confirms shared understanding.
 
-1. Look up facts. Read the workspace, existing specs, glossary, ADRs, and tests. Do not ask the user for a fact you can look up. A fact-finding pass uses a fresh context when the host can start one. Decisions stay with the user.
+1. Run `ralph-design-facts`. Read the workspace, existing specs, glossary, ADRs, and tests for any remaining facts. Do not ask the user for a fact the script or the workspace can find. Decisions stay with the user.
 2. Map a design tree. Roots are the product outcome and the done condition. Branches are requirements, architecture, UI when a UI is needed, security when code or architecture needs it, constraints, out of scope, acceptance criteria, test seams, and implementation slices.
 3. Ask the current frontier only: decisions whose parents are already decided. Number the questions in the round. For each question, give a recommended answer and the reason. Then wait.
 4. After the user answers, update the tree, look up any new facts, and ask the next frontier. Repeat until the frontier is empty.
 5. Restate the shared understanding: outcome, done condition, user-visible flow or not, requirements, architecture, UI, security, constraints, out of scope, seams, and slices. Ask the user to confirm. If they correct anything, reopen that branch and grill again.
-6. Write the spec only after that confirmation.
+6. After confirmation, write the draft in the conversation, then run `ralph-design-write --confirmed --from <draft.md>`. Then run `ralph-design-check` and `ralph-design-security`. If a check fails, fix the spec text and write again. Do not change a decided requirement to satisfy a check.
 
 Challenge fuzzy terms. Use one name for each domain concept. Prefer the project's existing vocabulary. Record a decision in the spec when it is settled.
 
 ## Specialists
 
-Bring in the designer when the product has a UI or the done condition is a user-visible flow. The designer names views, flows, states, and the observable UI result. No prototypes.
+Start the designer as a separate persona run when the product has a UI, `ui_exists` is true, or the done condition is a user-visible flow. Start the security architect as a separate persona run when facts show auth libraries, the work touches a security surface, or the user asks for strong security practice.
 
-Bring in the security architect when the work touches authentication, authorization, session, user input, upload, payment, outbound, login, password, csrf, xss, or credential handling, or when the user asks for strong security practice. The security architect names risks and OWASP-informed controls. No exploit steps.
+Give the specialist the facts JSON and the current design context. Require a structured report:
 
-Specialists report to the architect. The architect asks the user.
+- Designer: `views`, `flows`, `states`, `observable_done`, `questions`, `recommendations`
+- Security architect: `surfaces`, `risks`, `controls`, `questions`, `recommendations`
+
+Each `questions` item has `question`, `recommended`, and `reason`. The architect puts those questions on the frontier and asks the user.
+
+A specialist does not interview the user, write the spec, or choose for the user. No prototypes. Security design names risks and OWASP-informed controls. No exploit steps.
 
 ## Spec the draft Architect can use
 
