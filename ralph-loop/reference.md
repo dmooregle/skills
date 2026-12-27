@@ -4,8 +4,8 @@ The scripts in `scripts/` enforce this contract.
 
 ## Layout
 
-- Skill: `~/.agents/skills/ralph-loop/`
-- Persona definitions: `~/.agents/skills/ralph-loop/agents/`
+- Skill: the installed `ralph-loop` plugin or skill directory
+- Persona definitions: `<skill>/agents/`
 - Entrypoints: `ralph`, `ralph-checkpoint`, `ralph-memory`, `ralph-commit`, `ralph-strategy`
 - Bundle: `<workspace>/.agents/ralph/`
 - One active bundle. A `done` bundle is moved to `.agents/ralph-previous/<timestamp>` on the next `--gen-prompt`.

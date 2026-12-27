@@ -1,0 +1,27 @@
+{
+  "name": "ralph-loop",
+  "displayName": "Ralph Loop",
+  "version": "0.1.0",
+  "description": "Run an autonomous Ralph loop for the current workspace. Use when starting, generating, pausing, resuming, checking, or purging a Ralph loop from a spec.",
+  "author": {
+    "name": "dmooregle"
+  },
+  "homepage": "https://github.com/dmooregle/skills/tree/main/ralph-loop",
+  "repository": "https://github.com/dmooregle/skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "ralph",
+    "loop",
+    "agents",
+    "tdd",
+    "automation"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "ralph",
+    "loop",
+    "agents",
+    "automation"
+  ]
+}

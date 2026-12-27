@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         choices=("grill", "specialist", "write"),
     )
-    approve = budget_sub.add_parser("approve", help="Record explicit approval to spend past 90%")
+    approve = budget_sub.add_parser("approve", help="Record explicit approval to spend past 90%%")
     approve.add_argument("--confirmed", action="store_true")
 
     args = parser.parse_args(argv)

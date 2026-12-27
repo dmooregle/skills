@@ -14,7 +14,7 @@ The architect is the design lead. Read [agents/architect.md](agents/architect.md
 
 This skill owns the interview. Do not invoke grill-me, grill-with-docs, or to-spec. Do not publish to an issue tracker.
 
-Script directory: this skill's `scripts/` folder.
+Script directory: this skill's `scripts/` folder. If the `ralph-design-*` commands are not on PATH, run them from that directory. Python 3 is required.
 
 | Moment | Command |
 | --- | --- |

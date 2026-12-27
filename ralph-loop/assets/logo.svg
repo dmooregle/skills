@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ralph Loop">
+  <rect width="128" height="128" rx="28" fill="#0F172A"/>
+  <path d="M40 64 A24 24 0 1 1 64 88" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M88 64 A24 24 0 1 1 64 40" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M64 88 L54 78 L74 78 Z" fill="#38BDF8"/>
+  <path d="M64 40 L74 50 L54 50 Z" fill="#F8FAFC"/>
+</svg>

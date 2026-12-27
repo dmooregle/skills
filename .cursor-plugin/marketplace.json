@@ -1,0 +1,22 @@
+{
+  "name": "dmooregle-skills",
+  "owner": {
+    "name": "dmooregle"
+  },
+  "metadata": {
+    "description": "Ralph design and loop plugins for Cursor",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "ralph-design",
+      "source": "ralph-design",
+      "description": "Write a local markdown spec that ralph --gen-prompt can read."
+    },
+    {
+      "name": "ralph-loop",
+      "source": "ralph-loop",
+      "description": "Run an autonomous Ralph loop for the current workspace."
+    }
+  ]
+}

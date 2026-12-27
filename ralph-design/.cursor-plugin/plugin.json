@@ -1,0 +1,27 @@
+{
+  "name": "ralph-design",
+  "displayName": "Ralph Design",
+  "version": "0.1.0",
+  "description": "Write a local markdown spec that ralph --gen-prompt can read. Use when starting a Ralph spec, grilling requirements, or checking architecture and security before the loop runs.",
+  "author": {
+    "name": "dmooregle"
+  },
+  "homepage": "https://github.com/dmooregle/skills/tree/main/ralph-design",
+  "repository": "https://github.com/dmooregle/skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "ralph",
+    "spec",
+    "design",
+    "architecture",
+    "requirements"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "ralph",
+    "spec",
+    "design",
+    "architecture"
+  ]
+}

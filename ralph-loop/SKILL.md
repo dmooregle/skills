@@ -10,7 +10,7 @@ description: >-
 
 The loop is the `ralph` script. Do not reimplement it in the conversation, and do not edit product code yourself when the user is asking you to run the loop.
 
-Script directory: `~/.agents/skills/ralph-loop/scripts/`
+Script directory: this skill's `scripts/` folder. If `ralph` is not on PATH, run the scripts from that directory. Python 3 is required.
 
 ## When the user is driving
 

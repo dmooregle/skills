@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ralph Design">
+  <rect width="128" height="128" rx="28" fill="#1E293B"/>
+  <rect x="34" y="24" width="60" height="80" rx="8" fill="#F8FAFC"/>
+  <path d="M46 44 H82" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+  <path d="M46 60 H82" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M46 76 H70" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="86" cy="90" r="16" fill="#14B8A6"/>
+  <path d="M80 90 L84 94 L93 84" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
