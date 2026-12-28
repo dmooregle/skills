@@ -55,6 +55,34 @@ class CliTest(unittest.TestCase):
             self.assertEqual(checked.returncode, 0)
             self.assertEqual(secured.returncode, 0)
 
+    def test_scripts_run_from_a_copied_install_directory(self):
+        with tempfile.TemporaryDirectory() as raw:
+            installed = Path(raw) / "ralph-design"
+            scripts = installed / "scripts"
+            scripts.mkdir(parents=True)
+            for item in SCRIPTS.iterdir():
+                if item.is_file():
+                    target = scripts / item.name
+                    target.write_bytes(item.read_bytes())
+                    target.chmod(item.stat().st_mode)
+                elif item.is_dir() and item.name != "__pycache__":
+                    dest = scripts / item.name
+                    dest.mkdir()
+                    for child in item.iterdir():
+                        if child.is_file():
+                            (dest / child.name).write_bytes(child.read_bytes())
+            project = Path(raw) / "project"
+            project.mkdir()
+            result = subprocess.run(
+                [sys.executable, str(scripts / "ralph-design-facts"), "--project", str(project)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertIn("test_command", payload)
+
     def _run(self, script: str, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, str(SCRIPTS / script), *args],

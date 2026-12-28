@@ -14,19 +14,19 @@ The architect is the design lead. Read [agents/architect.md](agents/architect.md
 
 This skill owns the interview. Do not invoke grill-me, grill-with-docs, or to-spec. Do not publish to an issue tracker.
 
-Script directory: this skill's `scripts/` folder. If the `ralph-design-*` commands are not on PATH, run them from that directory. Python 3 is required.
+Script directory: this skill's `scripts/` folder (the `scripts/` directory next to this `SKILL.md`). After a plugin or `npx skills add` install, that folder is inside the installed skill directory. Run each command with the matching script in that folder. Python 3 is required.
 
 | Moment | Command |
 | --- | --- |
-| When the design starts | `ralph-design-budget start` |
-| Optional run limit | `ralph-design-budget start --run-limit <percent>` |
-| Before the grill | `ralph-design-budget check --moment grill` then `ralph-design-facts` |
-| Before each specialist run | `ralph-design-budget check --moment specialist` |
-| Before writing the spec | `ralph-design-budget check --moment write` |
-| After explicit spend approval | `ralph-design-budget approve --confirmed` |
-| After the user confirms | `ralph-design-write --confirmed --from <draft.md>` |
-| After the write | `ralph-design-check <spec.md>` |
-| After the write | `ralph-design-security <spec.md>` |
+| When the design starts | `<scripts>/ralph-design-budget start` |
+| Optional run limit | `<scripts>/ralph-design-budget start --run-limit <percent>` |
+| Before the grill | `<scripts>/ralph-design-budget check --moment grill` then `<scripts>/ralph-design-facts` |
+| Before each specialist run | `<scripts>/ralph-design-budget check --moment specialist` |
+| Before writing the spec | `<scripts>/ralph-design-budget check --moment write` |
+| After explicit spend approval | `<scripts>/ralph-design-budget approve --confirmed` |
+| After the user confirms | `<scripts>/ralph-design-write --confirmed --from <draft.md>` |
+| After the write | `<scripts>/ralph-design-check <spec.md>` |
+| After the write | `<scripts>/ralph-design-security <spec.md>` |
 
 Plan usage comes from `agent usage --json` `usedPercent`. Default stop is 90%. At or above 90%, refuse to continue until the user explicitly approves more spend. Tool approval is not budget approval. If usage cannot be read, say so and stop. Do not guess a monthly token quota. A step already running can finish past the line.
 
